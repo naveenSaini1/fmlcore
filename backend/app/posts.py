@@ -72,11 +72,13 @@ def comment_to_public(
     post: Post,
     parent: Comment | None = None,
 ) -> CommentOut:
+    from app.comment_media import MEDIA_BY_ID
     deleted = comment.deleted_at is not None
     anonymous = comment_is_anonymous(post, comment.author_id, comment.is_anonymous)
     return CommentOut(
         id=comment.id,
         body="" if deleted else comment.body,
+        media=None if deleted else MEDIA_BY_ID.get(comment.media_id),
         is_anonymous=anonymous and not deleted,
         is_mine=not deleted and comment.author_id == viewer_id,
         is_op=not deleted and comment.author_id == post.author_id,

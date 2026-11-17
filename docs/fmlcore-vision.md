@@ -129,6 +129,12 @@ Do one stage at a time. Wait for an explicit yes and a stage number before writi
 Classic, After Hours, Frappe, and Common Ground—built on one shared application,
 data model, and feature set. Presentation may change; product behavior and
 permissions may not. See `SKIN_STUDIO.md`.
+14. Monthly subscriptions (planned, deferred): Classic at ₹100/month with 3
+private chats and 1,500 words; Medium at ₹150/month with 5 private chats and
+2,000 words; High at ₹200/month with 10 private chats and 300 words (confirm
+this word limit before implementation). Word allowances cover posts and
+confessions; allowance scope and chat counting remain to be defined. See
+Stage 14 in `PROGRESS.md`. Documentation only for now; build later.
 
 Later: milestones and richer customization.
 
@@ -140,4 +146,4 @@ Stages 0 (shell and tokens), 1 (accounts and profile), 2 (feed and posts), and 3
 
 Stages 0–8 and 9-1 are complete. Stage 9-2 (matched-user chat) is next. Voice rooms remain in deferred Stage 12. See `docs/PROGRESS.md` for the roadmap and handoff state.
 
-The completed Stage 9-1 requirements and planned requirements for matched-user chat (Stage 9-2), real-time WebSockets (Stage 10), email notifications (Stage 11), the combined social voice rooms/full meeting-room experience (Stage 12), and Skin Studio (Stage 13) are recorded in `docs/PROGRESS.md`. Obtain explicit approval for each remaining stage before implementation.
+The completed Stage 9-1 requirements and planned requirements for matched-user chat (Stage 9-2), real-time WebSockets (Stage 10), email notifications (Stage 11), the combined social voice rooms/full meeting-room experience (Stage 12), Skin Studio (Stage 13), and monthly subscriptions (Stage 14, deferred) are recorded in `docs/PROGRESS.md`. Obtain explicit approval for each remaining stage before implementation.

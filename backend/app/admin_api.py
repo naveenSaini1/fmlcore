@@ -12,6 +12,7 @@ from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, aliased
 
 from app.config import UPLOAD_DIR, settings
+from app.comment_media import MEDIA_BY_ID
 from app.db import get_db
 from app.limiter import limit
 from app.models import (
@@ -312,6 +313,7 @@ def admin_user_comments(
             "id": comment.id,
             "post_id": comment.post_id,
             "body": comment.body,
+            "media": MEDIA_BY_ID.get(comment.media_id),
             "created_at": comment.created_at,
             "is_anonymous": comment.is_anonymous,
             "is_reply": comment.parent_id is not None,

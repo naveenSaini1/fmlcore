@@ -1,0 +1,226 @@
+[
+  {
+    "id": "sticker-same-bro",
+    "kind": "sticker",
+    "label": "Same Bro",
+    "tags": "same relatable agree",
+    "url": "/comment-media/sticker-same-bro.png",
+    "poster_url": "/comment-media/sticker-same-bro.png"
+  },
+  {
+    "id": "sticker-why-me",
+    "kind": "sticker",
+    "label": "Why Me?",
+    "tags": "sad crying pain",
+    "url": "/comment-media/sticker-why-me.png",
+    "poster_url": "/comment-media/sticker-why-me.png"
+  },
+  {
+    "id": "sticker-not-again",
+    "kind": "sticker",
+    "label": "Not Again",
+    "tags": "shock surprised chaos",
+    "url": "/comment-media/sticker-not-again.png",
+    "poster_url": "/comment-media/sticker-not-again.png"
+  },
+  {
+    "id": "sticker-you-got-this",
+    "kind": "sticker",
+    "label": "You Got This",
+    "tags": "support love hugs",
+    "url": "/comment-media/sticker-you-got-this.png",
+    "poster_url": "/comment-media/sticker-you-got-this.png"
+  },
+  {
+    "id": "sticker-im-done",
+    "kind": "sticker",
+    "label": "I\u2019M Done",
+    "tags": "tired done exhausted",
+    "url": "/comment-media/sticker-im-done.png",
+    "poster_url": "/comment-media/sticker-im-done.png"
+  },
+  {
+    "id": "sticker-big-mood",
+    "kind": "sticker",
+    "label": "Big Mood",
+    "tags": "mood relatable laugh",
+    "url": "/comment-media/sticker-big-mood.png",
+    "poster_url": "/comment-media/sticker-big-mood.png"
+  },
+  {
+    "id": "gif-barely-coping",
+    "kind": "gif",
+    "label": "Barely Coping",
+    "tags": "tired sad pain",
+    "url": "/comment-media/gif-barely-coping.gif",
+    "poster_url": "/comment-media/gif-barely-coping.png"
+  },
+  {
+    "id": "gif-plot-twist",
+    "kind": "gif",
+    "label": "Plot Twist",
+    "tags": "shock surprised chaos",
+    "url": "/comment-media/gif-plot-twist.gif",
+    "poster_url": "/comment-media/gif-plot-twist.png"
+  },
+  {
+    "id": "gif-sending-hugs",
+    "kind": "gif",
+    "label": "Sending Hugs",
+    "tags": "support love hugs",
+    "url": "/comment-media/gif-sending-hugs.gif",
+    "poster_url": "/comment-media/gif-sending-hugs.png"
+  },
+  {
+    "id": "gif-same-energy",
+    "kind": "gif",
+    "label": "Same Energy",
+    "tags": "same relatable agree",
+    "url": "/comment-media/gif-same-energy.gif",
+    "poster_url": "/comment-media/gif-same-energy.png"
+  },
+  {
+    "id": "emoji-laughing",
+    "kind": "emoji",
+    "label": "Laughing",
+    "tags": "laugh funny joy tears",
+    "emoji": "\ud83d\ude02",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-crying-laughing",
+    "kind": "emoji",
+    "label": "Rolling laughing",
+    "tags": "laugh funny tears",
+    "emoji": "\ud83e\udd23",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-sob",
+    "kind": "emoji",
+    "label": "Crying",
+    "tags": "sad tears hurt",
+    "emoji": "\ud83d\ude2d",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-heart-eyes",
+    "kind": "emoji",
+    "label": "Love it",
+    "tags": "love heart crush",
+    "emoji": "\ud83d\ude0d",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-heart-hands",
+    "kind": "emoji",
+    "label": "Sending love",
+    "tags": "love support care",
+    "emoji": "\ud83e\udef6",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-skull",
+    "kind": "emoji",
+    "label": "I\u2019m dead",
+    "tags": "funny laughing shocked",
+    "emoji": "\ud83d\udc80",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-facepalm",
+    "kind": "emoji",
+    "label": "Facepalm",
+    "tags": "oops awkward mistake",
+    "emoji": "\ud83e\udd26",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-thinking",
+    "kind": "emoji",
+    "label": "Thinking",
+    "tags": "hmm curious question",
+    "emoji": "\ud83e\udd14",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-clown",
+    "kind": "emoji",
+    "label": "Clown behavior",
+    "tags": "oops chaotic silly",
+    "emoji": "\ud83e\udd21",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-sparkles",
+    "kind": "emoji",
+    "label": "Magic",
+    "tags": "sparkle celebrate happy",
+    "emoji": "\u2728",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-broken-heart",
+    "kind": "emoji",
+    "label": "Ouch",
+    "tags": "sad heartbreak pain",
+    "emoji": "\ud83d\udc94",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-hug",
+    "kind": "emoji",
+    "label": "Big hug",
+    "tags": "support care comfort",
+    "emoji": "\ud83e\udec2",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-fire",
+    "kind": "emoji",
+    "label": "Fire",
+    "tags": "great amazing hot",
+    "emoji": "\ud83d\udd25",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-eyes",
+    "kind": "emoji",
+    "label": "I\u2019m watching",
+    "tags": "watch curious drama",
+    "emoji": "\ud83d\udc40",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-party",
+    "kind": "emoji",
+    "label": "Let\u2019s go",
+    "tags": "celebrate happy win",
+    "emoji": "\ud83c\udf89",
+    "url": "",
+    "poster_url": ""
+  },
+  {
+    "id": "emoji-pleading",
+    "kind": "emoji",
+    "label": "Please",
+    "tags": "pleading cute",
+    "emoji": "\ud83e\udd7a",
+    "url": "",
+    "poster_url": ""
+  }
+]

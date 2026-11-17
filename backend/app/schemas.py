@@ -165,14 +165,33 @@ class ReactionIn(BaseModel):
 
 
 class CommentIn(BaseModel):
-    body: str
+    body: str = ""
+    media_id: str | None = None
     parent_id: uuid.UUID | None = None
     is_anonymous: bool = False
+
+    @field_validator("media_id")
+    @classmethod
+    def known_media(cls, value):
+        from app.comment_media import MEDIA_BY_ID
+        if value is not None and value not in MEDIA_BY_ID:
+            raise ValueError("Choose a sticker or GIF from the picker.")
+        return value
+
+
+class CommentMediaOut(BaseModel):
+    id: str
+    kind: str
+    label: str
+    url: str
+    poster_url: str
+    emoji: str | None = None
 
 
 class CommentOut(BaseModel):
     id: uuid.UUID
     body: str
+    media: CommentMediaOut | None = None
     is_anonymous: bool
     is_mine: bool = False
     is_op: bool = False

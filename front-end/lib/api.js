@@ -323,9 +323,13 @@ export function getComments(postId, cursor, focus, signal) {
   return api(`/posts/${postId}/comments${query}`, { signal, cache: "no-store" });
 }
 
-export function addComment(postId, { body, parentId, isAnonymous }) {
+export function getCommentMedia() {
+  return api("/comment-media");
+}
+
+export function addComment(postId, { body, parentId, isAnonymous, mediaId }) {
   return api(`/posts/${postId}/comments`, {
     method: "POST",
-    body: JSON.stringify({ body, parent_id: parentId || null, is_anonymous: !!isAnonymous }),
+    body: JSON.stringify({ body, parent_id: parentId || null, is_anonymous: !!isAnonymous, media_id: mediaId || null }),
   });
 }

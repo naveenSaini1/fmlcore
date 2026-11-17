@@ -21,6 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.activity import schedule_activity
+from app.comment_media import CATALOG
 from app.config import UPLOAD_DIR, settings
 from app.leaderboard_live import router as leaderboard_live_router
 from app.browser_push import router as browser_push_router
@@ -1197,6 +1198,11 @@ def comment_aliases(db: Session, post_id: uuid.UUID) -> dict[uuid.UUID, int]:
     ).all())
 
 
+@app.get("/comment-media")
+def comment_media_catalog():
+    return CATALOG
+
+
 @app.get("/posts/{post_id}/comments", response_model=CommentsOut)
 def list_comments(
     post_id: uuid.UUID,
@@ -1306,6 +1312,7 @@ def delete_comment(comment_id: uuid.UUID, request: Request, db: Session = Depend
     db.execute(delete(Report).where(Report.target_type == "comment", Report.target_id == comment.id))
     comment.deleted_at = datetime.now(timezone.utc)
     comment.body = ""
+    comment.media_id = None
     db.commit()
     return {"ok": True}
 
@@ -1324,8 +1331,8 @@ def add_comment(
     if not post_is_visible(post, user) or post.author_id in hidden or relationship_blocked(db, post.author_id, user.id):
         raise HTTPException(status_code=404, detail="That post is gone.")
     text = body.body.strip()
-    if not 1 <= len(text) <= MAX_POST_BODY:
-        raise HTTPException(status_code=422, detail=f"A comment is 1 to {MAX_POST_BODY} characters.")
+    if len(text) > MAX_POST_BODY or (not text and not body.media_id):
+        raise HTTPException(status_code=422, detail=f"Add text, a sticker, or a GIF. Text can be up to {MAX_POST_BODY} characters.")
 
     parent = db.get(Comment, body.parent_id) if body.parent_id else None
     if body.parent_id and (parent is None or parent.deleted_at):
@@ -1350,6 +1357,7 @@ def add_comment(
         parent_id=body.parent_id,
         body=text,
         is_anonymous=anonymous,
+        media_id=body.media_id,
     )
     db.add(comment)
     recipient_id = parent.author_id if parent is not None else post.author_id

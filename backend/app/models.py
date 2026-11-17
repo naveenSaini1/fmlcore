@@ -140,6 +140,7 @@ class Comment(Base):
         ForeignKey("comments.id"), nullable=True, index=True
     )
     body: Mapped[str] = mapped_column(Text)
+    media_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     is_anonymous: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True

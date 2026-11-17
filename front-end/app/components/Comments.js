@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { addComment, deleteComment, getComments, mediaUrl } from "../../lib/api";
 import { timeAgo } from "../../lib/format";
 import { profileColor, profileSticker } from "../../lib/profile-style";
+import CommentMediaPicker, { CommentAttachment } from "./CommentMedia";
 
 function Identity({ comment }) {
   const IdentityTag = !comment.is_anonymous && comment.author?.username ? Link : "div";
@@ -40,38 +41,57 @@ function Identity({ comment }) {
   );
 }
 
-function CommentForm({ onSubmit, pending, reply = false }) {
+export function CommentForm({ onSubmit, pending, reply = false }) {
   const [body, setBody] = useState("");
   const [anon, setAnon] = useState(false);
+  const [attachment, setAttachment] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const pickerButton = useRef(null);
+
+  function closePicker() {
+    setPickerOpen(false);
+    pickerButton.current?.focus();
+  }
 
   async function submit(event) {
     event.preventDefault();
-    if (pending || !body.trim()) return;
-    if (await onSubmit(body.trim(), anon)) {
+    if (pending || (!body.trim() && !attachment)) return;
+    if (await onSubmit(body.trim(), anon, attachment)) {
       setBody("");
       setAnon(false);
+      setAttachment(null);
+      setPickerOpen(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="mt-2 space-y-2">
+    <form onSubmit={submit} className="comment-composer mt-2 space-y-2">
+      <fieldset disabled={pending} className="min-w-0 space-y-2">
       <textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
         maxLength={1000}
         aria-label={reply ? "Write a reply" : "Start a conversation"}
-        placeholder={reply ? "Write a reply…" : "Start a conversation…"}
+        placeholder={attachment ? "Add a little context… (optional)" : reply ? "Write a reply…" : "Start a conversation…"}
         className="min-h-16 w-full resize-y border-2 border-ink bg-white px-2 py-1.5 text-sm outline-none placeholder:text-ink/40"
       />
-      <div className="flex items-center gap-3">
+      {attachment && <div className="comment-attachment-preview">
+        <CommentAttachment key={attachment.id} media={attachment} compact />
+        <button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment" className="comment-remove-attachment">×</button>
+        <span>{attachment.label} · Ready to send</span>
+      </div>}
+      <div className="flex flex-wrap items-center gap-3">
+        <button ref={pickerButton} type="button" aria-expanded={pickerOpen} onClick={() => setPickerOpen(value => !value)} className="comment-media-trigger">☺ <span>Stickers & GIFs</span></button>
         <label className="flex items-center gap-1.5 text-xs font-extrabold">
           <input type="checkbox" checked={anon} onChange={(event) => setAnon(event.target.checked)} className="h-3.5 w-3.5 accent-ink" />
           Anonymous
         </label>
-        <button type="submit" disabled={pending || !body.trim()} className="border-2 border-ink bg-lime px-3 py-1 text-xs font-extrabold disabled:opacity-60">
+        <button type="submit" disabled={pending || (!body.trim() && !attachment)} className="border-2 border-ink bg-lime px-3 py-1 text-xs font-extrabold disabled:opacity-60">
           {pending ? "Posting…" : reply ? "Reply" : "Comment"}
         </button>
       </div>
+      {pickerOpen && <CommentMediaPicker onSelect={media => { setAttachment(media); closePicker(); }} onClose={closePicker} />}
+      </fieldset>
     </form>
   );
 }
@@ -95,10 +115,10 @@ function CommentItem({ postId, comment, refresh, viewerId, focusComment, onReply
     }
   }
 
-  async function submitReply(body, anon) {
+  async function submitReply(body, anon, attachment) {
     setPending(true);
     try {
-      const reply = await addComment(postId, { body, parentId: comment.id, isAnonymous: anon });
+      const reply = await addComment(postId, { body, parentId: comment.id, isAnonymous: anon, mediaId: attachment?.id });
       onReplyPosted(reply.id);
       setOpen(false);
       await refresh();
@@ -121,7 +141,8 @@ function CommentItem({ postId, comment, refresh, viewerId, focusComment, onReply
       {comment.is_deleted ? <p className="text-sm italic text-ink/60">Deleted comment</p> : (
         <>
           <Identity comment={comment} />
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold">{comment.body}</p>
+          {comment.body && <p className="mt-1 whitespace-pre-wrap break-words text-sm font-semibold">{comment.body}</p>}
+          {comment.media && <CommentAttachment key={comment.media.id} media={comment.media} />}
           {viewerId && (
             <button type="button" aria-expanded={open} onClick={() => setOpen((value) => !value)} className="mt-2 text-xs font-extrabold text-ink/70 underline">
               {open ? "Cancel" : "Reply"}
@@ -272,10 +293,10 @@ export default function Comments({ post, onCountChange, viewerId, focusComment, 
     }
   }, [ready, focusComment]);
 
-  async function submitTop(body, anon) {
+  async function submitTop(body, anon, attachment) {
     setPosting(true);
     try {
-      await addComment(post.id, { body, isAnonymous: anon });
+      await addComment(post.id, { body, isAnonymous: anon, mediaId: attachment?.id });
       setVisibleComments((count) => Math.max(count, COMMENTS_PER_BATCH));
       await refresh();
       return true;

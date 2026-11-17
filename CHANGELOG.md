@@ -5,6 +5,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
 ## [Unreleased] — 2026-11-12
 
+- Add searchable emoji, sticker, and GIF reactions to comments and replies;
+  GIFs autoplay unless reduced motion is preferred. Include
+  optional text, attachment previews, and a local-only
+  `/preview/comments` playground; persist real attachments with migration 0923.
 - Show Last active and comment history in the Admin Console.
 - Link to FMLCore’s Instagram from About.
 - Add independent comment conversations with nested replies, post-specific anonymous numbers, and automatic refresh.

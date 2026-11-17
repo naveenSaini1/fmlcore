@@ -16,6 +16,7 @@ import "./mobile-navigation.css";
 import "./post-card.css";
 import "./leaderboard-panel.css";
 import "./guest-appearance.css";
+import "./comment-media.css";
 
 const syne = localFont({ src: "./fonts/syne.woff2", variable: "--font-syne", weight: "400 800", display: "swap" });
 const outfit = localFont({ src: "./fonts/outfit.woff2", variable: "--font-outfit", weight: "100 900", display: "swap" });

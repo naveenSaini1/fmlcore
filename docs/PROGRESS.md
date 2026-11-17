@@ -6,6 +6,31 @@ This file is the pick-up point for anyone (human or AI) continuing the build. Re
 [fmlcore-vision.md](fmlcore-vision.md) for product intent and [../CHANGELOG.md](../CHANGELOG.md)
 for the per-version log.
 
+## Local comment stickers and GIFs — 17 November 2026
+
+Comments and replies on posts and confessions now support one built-in sticker
+or GIF, with optional text. The shared composer includes a searchable picker,
+attachment preview, and removal control. It includes 16 emoji reactions, six
+original stickers, and four original animated GIFs served locally. GIFs autoplay in the picker and comments, with pause controls; reduced-motion
+settings show a still image. This is a curated starter pack, not an external
+GIF-search integration.
+
+Migration `20261117_0923` adds nullable `comments.media_id` and is applied locally.
+The API accepts only catalog IDs, keeps existing visibility/auth checks, and
+removes attachments from deleted-comment placeholders. Text-only comments still
+work. Original asset generation is in `scripts/generate-comment-media.py`
+(Pillow and DejaVu Sans required only to regenerate the checked-in assets).
+
+Open `/preview/comments` on the local development frontend to try the shared
+composer without signing in. Preview comments are explicitly labeled, stay in
+page memory, and do not create actual comments. The preview route returns 404
+in production. Real comments use the normal authenticated API and persist.
+
+Verification: 21 backend comment-media/profile-identity integration tests and
+29 frontend tests passed. Browser checks covered picker selection, removal,
+GIF search/playback, and submitting an attachment-only preview comment. Production
+deployment and an external GIF provider are not part of this change.
+
 ## Local admin activity and comments — 13 November 2026
 
 Migration `20261113_0921` adds the admin-only Last active timestamp. It starts
@@ -450,6 +475,37 @@ The existing five-colour theme picker now lives in Skin Studio beneath the skin
 circles, with System mode retained. Saved theme values remain unchanged and
 control colors independently of skin layout and typography. The implementation sequence and detailed
 acceptance checks are in [SKIN_STUDIO.md](SKIN_STUDIO.md).
+
+### Planned Stage 14 — Monthly subscriptions (deferred)
+
+Recorded on 15 November 2026. Planning only; build this feature later. This
+stage does not change the current implementation priority or enable billing.
+
+Offer three monthly subscription plans, priced in Indian rupees (INR):
+
+| Plan | Monthly price | Private chat allowance | Word limit for posts and confessions |
+| --- | --- | --- | --- |
+| Classic | ₹100 | 3 private chats | 1,500 words |
+| Medium | ₹150 | 5 private chats | 2,000 words |
+| High | ₹200 | 10 private chats | 300 words — confirm before implementation |
+
+The High plan's requested word limit is **300**, recorded exactly as supplied.
+Confirm whether this means 300 or 3,000 words before building the stage.
+
+Decisions to settle when implementation is scheduled:
+
+- Whether the word allowance applies to each individual post/confession or is
+  a combined allowance over a period.
+- Whether private chats means simultaneously active conversations or new chats
+  per billing month, and how closing or reopening a chat affects the allowance.
+- The free/non-subscribed experience and treatment of existing accounts.
+- Payment provider, renewal and cancellation behavior, and what happens to
+  existing chats/content when a plan expires or a user changes plans.
+
+When approved for implementation, scope plan selection, subscription status,
+payments, and server-enforced allowances for both posts and confessions and
+private chat. Define detailed acceptance checks after the open decisions are
+resolved. No subscription code or database changes are part of this planning entry.
 
 ### Delivery phases
 
