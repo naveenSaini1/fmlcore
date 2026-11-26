@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 
 class ChatParticipantOut(BaseModel):
+    membership_plan: str = "free"
     alias: str = ""
     nickname: str | None = None
     is_revealed: bool = False

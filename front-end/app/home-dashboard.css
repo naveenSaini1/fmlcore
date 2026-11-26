@@ -16,6 +16,9 @@ html[data-skin="after-hours"] .home-avatar { background: var(--theme-tint); }
 .home-joined { margin-top: 10px; font-size: 11px; opacity: .6; }
 .home-edit { display: flex; gap: 20px; align-items: center; min-height: 42px; border: 1px solid color-mix(in srgb,var(--color-ink) 18%,transparent); border-radius: 9px; padding: 9px 16px; font-size: 12px; font-weight: 650; background: var(--color-white); }
 .home-edit:hover { border-color: var(--color-ink); }
+.home-profile-actions { display: grid; gap: 8px; }
+.home-profile-actions .home-edit { justify-content: space-between; }
+.home-profile-actions .home-plan-action { background: var(--color-lime); }
 .home-layout { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 40px; padding-top: 34px; align-items: start; }
 .home-stories,.home-rail { min-width: 0; }
 .home-rail { display: flex; flex-direction: column; gap: 22px; }
@@ -80,7 +83,7 @@ html[data-skin="after-hours"] .home-discover { background: var(--color-white); }
  .home-dashboard { padding: 24px 16px 64px; }
  .home-identity { grid-template-columns: 88px minmax(0,1fr); gap: 20px; padding: 8px 0 26px; }
  .home-avatar { width: 70px; height: 70px; }
- .home-edit { grid-column: 2; width: fit-content; margin-top: -5px; }
+ .home-profile-actions { grid-column: 2; justify-self: start; margin-top: -5px; }
  .home-identity h1 { font-size: 26px; }
  .home-eyebrow { font-size: 9px; letter-spacing: .09em; }
  .home-bio { font-size: 12px; }

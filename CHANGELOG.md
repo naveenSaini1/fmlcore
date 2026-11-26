@@ -3,7 +3,12 @@
 All notable changes to FMLCore. Versions track build stages as `0.<stage>.<patch>`.
 Format loosely follows [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased] — 2026-11-12
+## [Unreleased]
+
+- Add the Stage 14 web membership flow with Razorpay one-time checkout, avatar
+  borders, word limits, and permanent new-chat credits. Add admin pricing,
+  duration, and purchase views. Requires migration 0924 and Razorpay configuration
+  to accept payments.
 
 - Add searchable emoji, sticker, and GIF reactions to comments and replies;
   GIFs autoplay unless reduced motion is preferred. Include

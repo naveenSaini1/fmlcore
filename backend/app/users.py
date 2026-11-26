@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import User
+from app.membership import active_plan
 from app.schemas import UserOut
 
 
@@ -38,6 +39,8 @@ def to_public(user: User) -> UserOut:
         skin=user.skin if user.skin in {"calm", "social", "after-hours", "frappe", "common-ground"} else "calm",
         avatar_url=avatar_url,
         joined_at=user.created_at,
+        membership_plan=active_plan(user),
+        membership_expires_at=user.membership_expires_at,
     )
 
 

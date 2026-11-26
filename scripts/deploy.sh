@@ -157,7 +157,8 @@ if domain == 'fmlcore.com':
     env['CORS_ORIGINS'] += ',https://www.fmlcore.com,https://fmlcore.34-131-221-150.sslip.io,http://localhost:18080'
 keys = ['GOOGLE_CLIENT_ID','SMTP_HOST','SMTP_PORT','SMTP_USERNAME','SMTP_PASSWORD','SMTP_FROM_EMAIL','SMTP_FROM_NAME','SMTP_SECURITY',
         'GEMINI_API_KEY','GEMINI_MODEL','GEMINI_EMBEDDING_MODEL','GEMINI_PAID_SERVICE_CONFIRMED','GROQ_API_KEY','GROQ_MODEL',
-        'SAME_SKY_REQUIRED_POSTS','SAME_SKY_REQUIRED_CONFESSIONS','SAME_SKY_RETRY_MINUTES']
+        'SAME_SKY_REQUIRED_POSTS','SAME_SKY_REQUIRED_CONFESSIONS','SAME_SKY_RETRY_MINUTES',
+        'RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET']
 env.update({k:os.environ[k] for k in keys if os.environ.get(k)})
 # Compose interpolation must not treat a dollar sign in a password as a variable.
 escape = lambda values: {k:str(v).replace('$','$$') for k,v in values.items()}

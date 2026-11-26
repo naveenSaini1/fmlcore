@@ -101,6 +101,8 @@ class ProfileIn(BaseModel):
 
 
 class UserOut(BaseModel):
+    membership_expires_at: datetime | None = None
+    membership_plan: str = "free"
     id: uuid.UUID
     email: str
     username: str
@@ -114,6 +116,7 @@ class UserOut(BaseModel):
 
 
 class PublicProfileOut(BaseModel):
+    membership_plan: str = "free"
     username: str
     bio: str
     avatar_url: str | None
@@ -131,6 +134,7 @@ class AuthorOut(BaseModel):
 
 
 class PostOut(BaseModel):
+    membership_plan: str = "free"
     id: uuid.UUID
     body: str
     category: str
@@ -189,6 +193,7 @@ class CommentMediaOut(BaseModel):
 
 
 class CommentOut(BaseModel):
+    membership_plan: str = "free"
     id: uuid.UUID
     body: str
     media: CommentMediaOut | None = None
@@ -316,6 +321,7 @@ class SameSkyAnalysisOut(BaseModel):
 
 
 class SameSkyPublicPersonOut(BaseModel):
+    membership_plan: str = "free"
     id: uuid.UUID
     username: str
     bio: str
@@ -346,6 +352,8 @@ class SameSkyAttemptOut(BaseModel):
 
 
 class SameSkyProfileOut(BaseModel):
+    chat_credits: int = 0
+    chat_grants_total: int = 1
     analyses: list[SameSkyAnalysisOut]
     matches: list[SameSkyMatchOut]
     declined_matches: list[SameSkyMatchOut]

@@ -22,3 +22,8 @@ GEMINI_PAID_SERVICE_CONFIRMED=false
 GROQ_API_KEY=''
 # Optional VAPID contact. The deployer persists its generated key pair on disk.
 WEB_PUSH_SUBJECT=''
+
+# Optional Razorpay web checkout (API service only)
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=

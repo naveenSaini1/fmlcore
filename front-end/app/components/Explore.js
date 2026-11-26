@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarPlan, currentPlan } from "../../lib/membership";
 import { useErrorToast } from "./ErrorToast";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -96,7 +97,7 @@ export default function Explore({ user, sessionReady }) {
   }
 
   const writeEntry = <>
-    <img className="h-11 w-11 shrink-0 border-2 border-ink bg-white object-cover sm:h-12 sm:w-12" src={mediaUrl(user?.avatar_url) || "/image/user.png"} alt="" />
+    <img {...avatarPlan(currentPlan(user))} className="h-11 w-11 shrink-0 border-2 border-ink bg-white object-cover sm:h-12 sm:w-12" src={mediaUrl(user?.avatar_url) || "/image/user.png"} alt="" />
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <span className="font-display text-lg font-extrabold leading-tight sm:text-xl">Write a post</span>
       <span className="text-sm font-semibold text-ink/70">What&apos;s on your mind today?</span>

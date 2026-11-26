@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarPlan } from "../../../lib/membership";
 import { useErrorToast } from "../../components/ErrorToast";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -56,7 +57,7 @@ export default function PublicProfilePage() {
     {profile ? <>
       <header className="border-4 border-ink bg-paper p-6 shadow-[6px_6px_0_var(--color-shadow)]">
         <div className="flex items-center gap-4">
-          {profile.avatar_url ? <img src={mediaUrl(profile.avatar_url)} alt="" className="h-20 w-20 rounded-full border-2 border-ink object-cover" /> : <span aria-hidden="true" className="grid h-20 w-20 place-items-center rounded-full border-2 border-ink bg-lime text-3xl font-bold">{profile.username.slice(0, 1).toUpperCase()}</span>}
+          {profile.avatar_url ? <img {...avatarPlan(profile.membership_plan)} src={mediaUrl(profile.avatar_url)} alt="" className="h-20 w-20 rounded-full border-2 border-ink object-cover" /> : <span {...avatarPlan(profile.membership_plan)} className="grid h-20 w-20 place-items-center rounded-full border-2 border-ink bg-lime text-3xl font-bold">{profile.username.slice(0, 1).toUpperCase()}</span>}
           <div><h1 className="font-display text-3xl font-extrabold break-all">@{profile.username}</h1><p className="text-sm">Joined {new Date(profile.joined_at).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</p></div>
         </div>
         {profile.bio ? <p className="mt-4 whitespace-pre-wrap break-words">{profile.bio}</p> : null}

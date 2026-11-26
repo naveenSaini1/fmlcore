@@ -215,3 +215,13 @@ td { border-bottom: 1px solid var(--line); padding: 11px 8px; vertical-align: to
 :is(a[href], button:enabled, input:is([type="button"], [type="submit"], [type="reset"]):enabled, summary, [role="button"]:not([aria-disabled="true"])) {
   cursor: pointer;
 }
+
+.membership-admin { display: grid; gap: 1rem; }
+.membership-plan-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.membership-plan-form, .membership-plan-form label { display: grid; gap: .5rem; }
+.membership-plan-form label:has([type="checkbox"]) { display: flex; align-items: center; gap: .5rem; }
+.membership-order-table { overflow-x: auto; margin-block: 1rem; }
+.membership-order-table table { width: 100%; border-collapse: collapse; }
+.membership-order-table th, .membership-order-table td { border-bottom: 1px solid currentColor; padding: .7rem; text-align: left; vertical-align: top; }
+
+.membership-admin .card { padding: 1rem; }

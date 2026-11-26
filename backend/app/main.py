@@ -92,13 +92,15 @@ from app.chat import chat_router
 from app.auth_api import router as auth_router
 from app.same_sky_common import invalidate_matches, update_eligibility
 from app.system_settings import default_theme
+from app.membership_api import router as membership_router
+from app.membership import active_plan, validate_story
 
 AVATAR_DIR = UPLOAD_DIR / "avatars"
 POSTS_DIR = UPLOAD_DIR / "posts"
 MAX_AVATAR_BYTES = 8_000_000
 MAX_POST_IMAGE_BYTES = 2_000_000
 MAX_POST_IMAGES = 4
-MAX_POST_BODY = 1000
+MAX_COMMENT_BODY = 1000
 BALLOON_COLORS = {"pink", "purple", "lime", "coral", "blue", "yellow", "orange", "mint", "lavender"}
 AVATAR_DIR.mkdir(parents=True, exist_ok=True)
 POSTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -117,6 +119,7 @@ def archive_records(db: Session, history_model, rows: list, deleted_by: uuid.UUI
 app = FastAPI(title="FMLCore", version="0.9.0")
 app.include_router(same_sky_router)
 app.include_router(admin_router)
+app.include_router(membership_router)
 app.include_router(leaderboard_live_router)
 app.include_router(browser_push_router)
 app.include_router(chat_router)
@@ -537,6 +540,7 @@ def public_profile(username: str, db: Session = Depends(get_db), user: User | No
     target = public_profile_user(db, username, user)
     return PublicProfileOut(username=target.username, bio=target.bio or "",
         avatar_url=f"/media/avatars/{target.avatar_file}" if target.avatar_file else None,
+        membership_plan=active_plan(target),
         profile_color=target.profile_color, profile_sticker=target.profile_sticker, joined_at=target.created_at)
 
 
@@ -694,8 +698,7 @@ async def create_post(
 ):
     limit(request, "post", max_hits=20, window_seconds=600)
     text = body.strip()
-    if not 1 <= len(text) <= MAX_POST_BODY:
-        raise HTTPException(status_code=422, detail=f"A post is 1 to {MAX_POST_BODY} characters.")
+    validate_story(user, text)
     if category not in CATEGORY_SET:
         raise HTTPException(status_code=422, detail="Pick a real category.")
     if mood not in MOOD_SET:
@@ -819,7 +822,7 @@ def create_confession(
 ):
     limit(request, "confession", max_hits=12, window_seconds=600)
     content = body.strip()
-    if not 1 <= len(content) <= MAX_POST_BODY: raise HTTPException(status_code=422, detail=f"A confession is 1 to {MAX_POST_BODY} characters.")
+    validate_story(user, content)
     if category not in CATEGORY_SET or mood not in MOOD_SET: raise HTTPException(status_code=422, detail="Choose a valid category and mood.")
     if balloon_color not in BALLOON_COLORS: raise HTTPException(status_code=422, detail="Choose an available balloon colour.")
     if visibility not in {"public", "private"}: raise HTTPException(status_code=422, detail="Choose public or private visibility.")
@@ -1076,9 +1079,8 @@ def edit_post(
     if post is None:
         raise HTTPException(404, "That post is gone.")
     content = body.body.strip()
-    if not 1 <= len(content) <= MAX_POST_BODY:
-        raise HTTPException(422, "A story must be between 1 and 1,000 characters.")
     if post.body != content:
+        validate_story(user, content)
         post.body = content
         if db.get(SameSkyAnalysis, post.id) is not None:
             include_post_for_matching(db, user, post)
@@ -1331,8 +1333,8 @@ def add_comment(
     if not post_is_visible(post, user) or post.author_id in hidden or relationship_blocked(db, post.author_id, user.id):
         raise HTTPException(status_code=404, detail="That post is gone.")
     text = body.body.strip()
-    if len(text) > MAX_POST_BODY or (not text and not body.media_id):
-        raise HTTPException(status_code=422, detail=f"Add text, a sticker, or a GIF. Text can be up to {MAX_POST_BODY} characters.")
+    if len(text) > MAX_COMMENT_BODY or (not text and not body.media_id):
+        raise HTTPException(status_code=422, detail=f"Add text, a sticker, or a GIF. Text can be up to {MAX_COMMENT_BODY} characters.")
 
     parent = db.get(Comment, body.parent_id) if body.parent_id else None
     if body.parent_id and (parent is None or parent.deleted_at):

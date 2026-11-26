@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarPlan } from "../../lib/membership";
 import { useErrorToast } from "../components/ErrorToast";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -22,7 +23,7 @@ function MatchCard({ match, onRespond, busy }) {
   return (
     <article className={`border-4 border-ink p-5 shadow-[6px_6px_0_var(--color-shadow)] ${match.status === "connected" ? "bg-lime" : "bg-soft-purple"}`}>
       <div className="flex items-center gap-3">
-        {match.person.avatar_url ? <img src={`/api${match.person.avatar_url}`} alt="" className="h-12 w-12 rounded-full border-2 border-ink object-cover" /> : <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-coral font-display text-xl font-extrabold">{match.person.username.slice(0, 1).toUpperCase()}</span>}
+        {match.person.avatar_url ? <img {...avatarPlan(match.person.membership_plan)} src={`/api${match.person.avatar_url}`} alt="" className="h-12 w-12 rounded-full border-2 border-ink object-cover" /> : <span {...avatarPlan(match.person.membership_plan)} className="grid h-12 w-12 place-items-center rounded-full border-2 border-ink bg-coral font-display text-xl font-extrabold">{match.person.username.slice(0, 1).toUpperCase()}</span>}
         <div><p className="text-xs font-extrabold uppercase">{match.status === "connected" ? "You both said yes" : "A possible same-sky connection"}</p><h3 className="font-display text-xl font-extrabold">{match.person.username}</h3>{match.person.bio ? <p className="text-sm">{match.person.bio}</p> : null}</div>
       </div>
       <p className="mt-4 text-sm">{match.safe_explanation}</p>
@@ -49,7 +50,7 @@ function DeclinedRequestCard({ match, onReopen, busy }) {
   return (
     <article className="flex flex-col gap-4 border-4 border-ink bg-soft-coral p-4 shadow-[5px_5px_0_var(--color-shadow)] sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3">
-        {match.person.avatar_url ? <img src={`/api${match.person.avatar_url}`} alt="" className="h-11 w-11 shrink-0 rounded-full border-2 border-ink object-cover" /> : <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-coral font-display text-lg font-extrabold text-on-brand">{match.person.username.slice(0, 1).toUpperCase()}</span>}
+        {match.person.avatar_url ? <img {...avatarPlan(match.person.membership_plan)} src={`/api${match.person.avatar_url}`} alt="" className="h-11 w-11 shrink-0 rounded-full border-2 border-ink object-cover" /> : <span {...avatarPlan(match.person.membership_plan)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-ink bg-coral font-display text-lg font-extrabold text-on-brand">{match.person.username.slice(0, 1).toUpperCase()}</span>}
         <div className="min-w-0"><h3 className="font-display text-lg font-extrabold">{match.person.username}</h3><p className="text-xs">You declined this request. Reopen it to let them send a fresh request.</p></div>
       </div>
       <div className="flex shrink-0 items-center gap-3"><span className="border-2 border-ink bg-white px-2 py-1 text-xs font-extrabold uppercase">Declined</span><button type="button" className={primary} disabled={busy} onClick={() => onReopen(match)}>{busy ? "REOPENING…" : "REOPEN REQUEST"}</button></div>
@@ -168,7 +169,7 @@ export default function SameSkyPage() {
   }, [pendingAnalysisCount > 0, refresh]);
 
   async function startMatching() {
-    if (!hasEnoughStories || busy || attemptId || cooldownSeconds > 0) return;
+    if (!profile?.chat_credits || !hasEnoughStories || busy || attemptId || cooldownSeconds > 0) return;
     setBusy(true); setError(""); setNotice(""); setFlowStatus("searching");
     try {
       if (!prefs.matching_enabled) {
@@ -223,15 +224,19 @@ export default function SameSkyPage() {
       </header>
 
       {notice ? <p role="status" className="mt-5 border-2 border-ink bg-lime p-3 font-bold">{notice}</p> : null}
-      {!profile?.latest_attempt ? <section className="mt-7 border-4 border-ink bg-paper p-5 shadow-[6px_6px_0_var(--color-shadow)] sm:p-7">
+      {profile ? <section className="mt-7 border-4 border-ink bg-paper p-5 shadow-[6px_6px_0_var(--color-shadow)] sm:p-7">
         <div><p className="font-note text-2xl">your story, at your pace</p><h2 className="font-display text-2xl font-extrabold">MATCHING READINESS</h2></div>
         <div className="mt-4 h-5 overflow-hidden border-2 border-ink bg-white"><motion.div className="h-full bg-lime" initial={false} animate={{ width: `${progress}%` }} transition={{ duration: reduceMotion ? 0 : 0.8, ease: "easeOut" }} /></div>
         <p className="mt-3 text-sm font-extrabold">{postCount}/{profile.required_experiences} posts <span className="px-1 text-ink/40">·</span> {confessionCount}/{profile.required_confessions} confessions</p>
         <p className="mt-1 text-xs">{readinessMessage}</p>
-        <motion.button type="button" onClick={startMatching} disabled={!hasEnoughStories || busy || !!attemptId || cooldownSeconds > 0} whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }} whileTap={reduceMotion ? undefined : { scale: 0.97 }} className="group relative mt-5 flex w-full items-center justify-center gap-3 overflow-hidden border-4 border-ink bg-coral px-5 py-4 font-display text-lg font-extrabold shadow-[5px_5px_0_var(--color-shadow)] transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-80">
+        <p className="mt-3 text-sm font-bold">{profile.chat_credits} of {profile.chat_grants_total} new-chat credits available</p>
+        {!profile.chat_credits ? <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p>You’ve used all your new-chat credits. You can still message in your existing chats.</p>
+          <Link href="/plans" className={primary}>View plans</Link>
+        </div> : <motion.button type="button" onClick={startMatching} disabled={!hasEnoughStories || busy || !!attemptId || cooldownSeconds > 0} whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }} whileTap={reduceMotion ? undefined : { scale: 0.97 }} className="group relative mt-5 flex w-full items-center justify-center gap-3 overflow-hidden border-4 border-ink bg-coral px-5 py-4 font-display text-lg font-extrabold shadow-[5px_5px_0_var(--color-shadow)] transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-80">
           <span className="absolute inset-0 -translate-x-full bg-white/35 transition-transform duration-700 group-hover:translate-x-full" aria-hidden />
-          <span className="relative animate-pulse text-xl" aria-hidden>✦</span><span className="relative">{busy ? "SEARCHING YOUR SKY…" : attemptId ? "MATCHING IN PROGRESS…" : cooldownSeconds > 0 ? `TRY AGAIN IN ${cooldownLabel}` : "START MATCHING"}</span><span className="relative text-xl" aria-hidden>↗</span>
-        </motion.button>
+          <span className="relative animate-pulse text-xl" aria-hidden>✦</span><span className="relative">{busy ? "SEARCHING YOUR SKY…" : attemptId ? "MATCHING IN PROGRESS…" : cooldownSeconds > 0 ? `TRY AGAIN IN ${cooldownLabel}` : "START MAGIC"}</span><span className="relative text-xl" aria-hidden>↗</span>
+        </motion.button>}
       </section> : null}
 
       <AnimatePresence>
@@ -249,7 +254,7 @@ export default function SameSkyPage() {
         </motion.div> : null}
       </AnimatePresence>
 
-      {["no_match", "match_declined", "match_unavailable"].includes(flowStatus) ? <motion.section initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="relative mt-7 overflow-hidden border-4 border-ink bg-gradient-to-br from-[#ffe2c6] via-[#ffb9a7] to-[#f7c3dc] p-6 text-center shadow-[7px_7px_0_var(--color-shadow)] sm:p-9"><span className="pointer-events-none absolute -right-3 top-2 rotate-12 text-7xl text-white/45" aria-hidden>✦</span><span className="pointer-events-none absolute bottom-1 left-4 -rotate-12 text-5xl text-white/45" aria-hidden>✧</span><motion.div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-[#fff4d8] text-3xl text-[#ef594d] shadow-[3px_3px_0_var(--color-shadow)]" animate={reduceMotion ? undefined : { rotate: [0, 12, -12, 0], scale: [1, 1.08, 1] }} transition={{ duration: 3, repeat: Infinity }}>☄</motion.div><p className="relative mt-4 font-note text-3xl">your orbit is still unfolding.</p><h2 className="relative mt-1 font-display text-3xl font-extrabold">{flowStatus === "match_declined" ? "THAT CONNECTION CLOSED" : flowStatus === "match_unavailable" ? "CONNECTION NO LONGER AVAILABLE" : "NO MATCH FOUND"}</h2>{flowStatus !== "no_match" || cooldownSeconds > 0 ? <p className="relative mt-2">{flowStatus === "match_declined" ? "They passed on the connection. You can look for someone new." : flowStatus === "match_unavailable" ? "That connection ended. You can look for someone new." : "Your next try unlocks in"}</p> : null}{cooldownSeconds > 0 ? <strong className="relative mt-1 inline-block rounded-full border-2 border-ink bg-[#fff8ed]/80 px-5 py-2 font-display text-2xl tabular-nums shadow-[3px_3px_0_var(--color-shadow)]">{cooldownLabel}</strong> : null}{cooldownSeconds > 0 ? <p className="relative mt-2 text-xs font-semibold">Come back when the timer reaches zero.</p> : null}<button className={`${primary} relative mt-4`} onClick={startMatching} disabled={busy || cooldownSeconds > 0}>{busy ? "SEARCHING…" : cooldownSeconds > 0 ? "TRY AGAIN SOON" : "TRY AGAIN"}</button></motion.section> : null}
+      {["no_match", "match_declined", "match_unavailable"].includes(flowStatus) ? <motion.section initial={reduceMotion ? false : { opacity: 0, y: 18, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="relative mt-7 overflow-hidden border-4 border-ink bg-gradient-to-br from-[#ffe2c6] via-[#ffb9a7] to-[#f7c3dc] p-6 text-center shadow-[7px_7px_0_var(--color-shadow)] sm:p-9"><span className="pointer-events-none absolute -right-3 top-2 rotate-12 text-7xl text-white/45" aria-hidden>✦</span><span className="pointer-events-none absolute bottom-1 left-4 -rotate-12 text-5xl text-white/45" aria-hidden>✧</span><motion.div className="relative mx-auto grid h-16 w-16 place-items-center rounded-full border-2 border-ink bg-[#fff4d8] text-3xl text-[#ef594d] shadow-[3px_3px_0_var(--color-shadow)]" animate={reduceMotion ? undefined : { rotate: [0, 12, -12, 0], scale: [1, 1.08, 1] }} transition={{ duration: 3, repeat: Infinity }}>☄</motion.div><p className="relative mt-4 font-note text-3xl">your orbit is still unfolding.</p><h2 className="relative mt-1 font-display text-3xl font-extrabold">{flowStatus === "match_declined" ? "THAT CONNECTION CLOSED" : flowStatus === "match_unavailable" ? "CONNECTION NO LONGER AVAILABLE" : "NO MATCH FOUND"}</h2>{flowStatus !== "no_match" || cooldownSeconds > 0 ? <p className="relative mt-2">{flowStatus === "match_declined" ? "They passed on the connection. You can look for someone new." : flowStatus === "match_unavailable" ? "That connection ended. You can look for someone new." : "Your next try unlocks in"}</p> : null}{cooldownSeconds > 0 ? <strong className="relative mt-1 inline-block rounded-full border-2 border-ink bg-[#fff8ed]/80 px-5 py-2 font-display text-2xl tabular-nums shadow-[3px_3px_0_var(--color-shadow)]">{cooldownLabel}</strong> : null}{cooldownSeconds > 0 ? <p className="relative mt-2 text-xs font-semibold">Come back when the timer reaches zero.</p> : null}<button className={`${primary} relative mt-4`} onClick={startMatching} disabled={!profile?.chat_credits || !hasEnoughStories || busy || cooldownSeconds > 0}>{busy ? "SEARCHING…" : cooldownSeconds > 0 ? "TRY AGAIN SOON" : "TRY AGAIN"}</button></motion.section> : null}
 
       {activeMatches.length ? <section className="mt-8"><p className="font-note text-2xl">one possible connection at a time</p><h2 className="font-display text-3xl font-extrabold">UNDER THE SAME SKY</h2><div className="mt-4 grid gap-4 md:grid-cols-2">{activeMatches.map((match) => <MatchCard key={match.id} match={match} onRespond={respond} busy={busy} />)}</div></section> : null}
 

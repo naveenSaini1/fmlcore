@@ -1,5 +1,7 @@
 "use client";
 
+import { avatarPlan } from "../../lib/membership";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
@@ -53,13 +55,13 @@ export default function PostCard({ post: initial, index = 0, preview = false, vi
       <div className="post-byline flex items-center justify-between gap-3">
         <AuthorTag {...(AuthorTag === Link ? { href: `/users/${encodeURIComponent(post.author.username)}`, "aria-label": `View @${post.author.username} profile` } : {})} className="post-author flex items-center gap-2">
           {post.is_anonymous ? (
-            <span className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-ink text-lg text-on-ink">
+            <span {...avatarPlan(post.membership_plan)} className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-ink text-lg text-on-ink">
               ?
             </span>
           ) : avatar ? (
-            <img src={avatar} alt="" className="h-9 w-9 border-2 border-ink object-cover" />
+            <img {...avatarPlan(post.membership_plan)} src={avatar} alt="" className="h-9 w-9 border-2 border-ink object-cover" />
           ) : (
-            <span className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-paper">
+            <span {...avatarPlan(post.membership_plan)} className="flex h-9 w-9 items-center justify-center border-2 border-ink bg-paper">
               <img src="/image/user.png" alt="" className="h-5 w-5 object-contain" />
             </span>
           )}

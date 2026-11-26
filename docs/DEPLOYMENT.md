@@ -140,3 +140,26 @@ Monitor container restarts, API errors, disk/volume usage, database connections,
 and backup completion. Rotate `JWT_SECRET` only with a planned session
 invalidation process. Review access to the deployment host, GitHub repository,
 and backup destination regularly.
+
+
+## Razorpay memberships
+
+Stage 14 is implemented locally. For a future release, configure
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` only in
+the private API environment. Use the Razorpay dashboard to enable automatic
+payment capture and subscribe to `payment.captured` at
+`https://<public-domain>/api/membership/razorpay/webhook`. The webhook secret
+must match the API environment. Checkout stays disabled when any setting is
+absent, and production checkout requires a live key ID.
+
+Use Razorpay test keys in a development or test environment. Verify checkout
+cancellation, authorization followed by capture, webhook retry, and the
+resulting member profile. No automatic debit is configured. The admin
+**Memberships** page shows orders, captured purchases, and any captured order
+that requires manual review. Reconcile and issue any necessary refund in the
+Razorpay dashboard. Plan pricing changes affect new orders.
+
+Migration `20261125_0924` creates the catalog and purchase history and
+grandfathers existing chats. Preserve membership records and order references
+when backing up or rolling back. The downgrade removes purchase history and
+chat credit balances and is unsuitable as an operational rollback after sales.

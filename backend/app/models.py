@@ -23,6 +23,7 @@ from app.db import Base
 
 class User(Base):
     __tablename__ = "users"
+    __table_args__ = (CheckConstraint("chat_credits >= 0 AND chat_grants_total >= chat_credits", name="ck_user_chat_credits"),)
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
@@ -37,6 +38,10 @@ class User(Base):
     profile_sticker: Mapped[str] = mapped_column(String(20), default="star", server_default="star")
     theme: Mapped[str] = mapped_column(String(30), default="acid-lime", server_default="acid-lime")
     skin: Mapped[str] = mapped_column(String(30), default="calm", server_default="calm", nullable=False)
+    membership_plan: Mapped[str] = mapped_column(String(20), default="free", server_default="free", nullable=False)
+    membership_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    chat_credits: Mapped[int] = mapped_column(default=1, server_default="1", nullable=False)
+    chat_grants_total: Mapped[int] = mapped_column(default=1, server_default="1", nullable=False)
     last_active_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -483,3 +488,34 @@ class BrowserPushDelivery(Base):
     attempts: Mapped[int] = mapped_column(default=0, server_default="0")
     run_after: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MembershipPlan(Base):
+    __tablename__ = "membership_plans"
+    __table_args__ = (CheckConstraint("amount_paise > 0 AND months > 0 AND chat_grant > 0"),)
+    code: Mapped[str] = mapped_column(String(20), primary_key=True)
+    amount_paise: Mapped[int] = mapped_column(nullable=False)
+    months: Mapped[int] = mapped_column(nullable=False)
+    chat_grant: Mapped[int] = mapped_column(nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    updated_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class MembershipOrder(Base):
+    __tablename__ = "membership_orders"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    plan: Mapped[str] = mapped_column(String(20), nullable=False)
+    amount_paise: Mapped[int] = mapped_column(nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), default="INR", nullable=False)
+    months: Mapped[int] = mapped_column(nullable=False)
+    chat_grant: Mapped[int] = mapped_column(nullable=False)
+    provider_order_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+    provider_payment_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+    status: Mapped[str] = mapped_column(String(30), default="created", nullable=False)
+    review_reason: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

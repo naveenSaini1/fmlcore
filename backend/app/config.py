@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     cookie_secure: bool | None = None
     admin_emails: str = ""
     google_client_id: str = ""
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
     web_push_public_key: str = ""
     web_push_private_key: str = ""
     web_push_subject: str = ""

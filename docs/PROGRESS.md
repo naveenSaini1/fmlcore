@@ -476,36 +476,115 @@ circles, with System mode retained. Saved theme values remain unchanged and
 control colors independently of skin layout and typography. The implementation sequence and detailed
 acceptance checks are in [SKIN_STUDIO.md](SKIN_STUDIO.md).
 
-### Planned Stage 14 — Monthly subscriptions (deferred)
+### Stage 14 — Membership plans and upgrades (local)
 
-Recorded on 15 November 2026. Planning only; build this feature later. This
-stage does not change the current implementation priority or enable billing.
+Recorded on 15 November 2026; expanded on 25 November 2026. This is the user's
+first monetization goal. The implementation is in the local workspace. Production
+checkout requires Razorpay setup and a separate release.
 
-Offer three monthly subscription plans, priced in Indian rupees (INR):
+#### Plans and free access
 
-| Plan | Monthly price | Private chat allowance | Word limit for posts and confessions |
-| --- | --- | --- | --- |
-| Classic | ₹100 | 3 private chats | 1,500 words |
-| Medium | ₹150 | 5 private chats | 2,000 words |
-| High | ₹200 | 10 private chats | 300 words — confirm before implementation |
+Offer three paid plans in Indian rupees (INR). The original monthly prices are
+initial defaults; admins must be able to configure price and duration in months.
 
-The High plan's requested word limit is **300**, recorded exactly as supplied.
-Confirm whether this means 300 or 3,000 words before building the stage.
+| Plan | Initial price / duration | Private chat allowance | Word limit for posts and confessions | Profile icon border |
+| --- | --- | --- | --- | --- |
+| Free | Free | 1 private chat | 1,000 words | Existing default |
+| Classic | ₹100 / 1 month | 3 additional chats per purchase | 1,500 words | Black |
+| Medium | ₹150 / 1 month | 2 additional chats per purchase | 2,000 words | Yellow |
+| High | ₹200 / 1 month | 4 additional chats per purchase | 3,000 words | Green |
 
-Decisions to settle when implementation is scheduled:
+Word limits apply per individual post or confession. Credits are added per
+purchase and determine how many new chats a person can open.
 
-- Whether the word allowance applies to each individual post/confession or is
-  a combined allowance over a period.
-- Whether private chats means simultaneously active conversations or new chats
-  per billing month, and how closing or reopening a chat affects the allowance.
-- The free/non-subscribed experience and treatment of existing accounts.
-- Payment provider, renewal and cancellation behavior, and what happens to
-  existing chats/content when a plan expires or a user changes plans.
+#### User experience
 
-When approved for implementation, scope plan selection, subscription status,
-payments, and server-enforced allowances for both posts and confessions and
-private chat. Define detailed acceptance checks after the open decisions are
-resolved. No subscription code or database changes are part of this planning entry.
+- Add an **Upgrade** button to the user's own profile page, linking to the plans
+  screen. Show the current membership and its expiry/duration clearly.
+- In the post/confession composer, show a live word count and a responsive upgrade
+  message when a free user exceeds 1,000 words. Suggested copy: “You've reached
+  the free plan's 1,000-word limit. Upgrade to write more.” Make **View plans**
+  clickable and route it to the plans screen. Apply the appropriate word limit
+  for paid users too; do not offer an upgrade to a tier with a lower allowance.
+- Keep the draft intact when a limit is reached or the user visits plans/payment.
+  Explain the limit before submission rather than showing a generic failure.
+- Make the plans screen and upgrade messages usable on mobile: readable cards,
+  wrapping text, accessible buttons, and no horizontal overflow. Retain keyboard
+  support and the existing visual skins.
+- Selecting a plan opens the payment section for that plan. Show the selected
+  price, duration, allowances, and renewal terms before payment. Provide clear
+  pending, success, cancellation, and failure/retry states.
+- Activate membership only after server-verified payment confirmation. A browser
+  success redirect alone must not grant paid access.
+- After purchase, decorate the user's profile icon with the plan border: Classic
+  black, Medium yellow, High green. Also provide a readable plan label so color
+  is not the only indicator. Apply borders everywhere the avatar appears,
+  including anonymous post/confession avatars. Keep anonymous avatars anonymous:
+  do not expose the real photo, name, account link, or identity through the badge.
+
+#### Start Magic, matching, and private chat
+
+- Replace the existing one-chat restriction with the user's remaining chat
+  grants. Keep the Start Magic matching action available while grants remain,
+  subject to existing eligibility, cooldown, consent, and safety checks.
+- Show remaining new-chat allowance. When exhausted, show a purchase/upgrade
+  message linking to plans. Re-purchasing a plan grants more chats; do not imply
+  that only moving to a higher tier can unlock new chats.
+- The user confirmed that the intended action is the Start Magic matching flow.
+  Apply allowance checks consistently through match like/accept and creation of
+  a chat after mutual acceptance. Spend one credit from each participant in the
+  same transaction that opens the conversation.
+- A purchased chat, once unlocked, remains usable for sending and receiving
+  messages **even after the paid membership expires**. The original free chat
+  also remains usable. This explicitly supersedes the earlier requirement that
+  extra paid chats become read-only after expiry. Normal safety/blocking rules
+  continue to apply.
+- Example: one free chat + a Medium purchase yields two additional chats. After
+  the plan ends, all three existing chats remain writable. Buying Medium again
+  grants two more new chats, allowing five in total if all grants are used.
+  A later plan change must not revoke already-unlocked conversations.
+- Track chat grants separately from time-limited membership benefits and retain
+  purchase provenance. Unused grants carry forward after membership expiry.
+- Enforce capacity on the server, including applicable HTTP and WebSocket paths.
+  Handle concurrent matching/acceptance without double spending grants or
+  exceeding the purchased allowance. Failed or duplicate payment notifications
+  must not issue extra grants.
+
+#### Admin configuration and purchase visibility
+
+- Add admin settings for each paid plan's price and duration in months, so an
+  admin can offer a chosen number of months for a chosen price.
+- Use the configured values consistently in plans and payment screens and on the
+  server. Preserve the price, duration, and allowance terms purchased in each
+  order; later configuration edits must not silently rewrite existing purchases.
+- Add an admin purchase/membership view showing which users purchased which plan,
+  amount/currency, purchased duration, payment status, purchase/start/expiry dates,
+  and current membership status. Keep provider references available for support
+  without exposing payment secrets or card details.
+
+#### Confirmed payment and expiry rules
+
+- Use **Razorpay for web**. Membership is purchased manually for the configured
+  duration (one month initially); no automatic recurring charge or mandate.
+- Unused purchased chat grants carry forward after membership expiry. Previously
+  unlocked chats remain writable as confirmed above.
+- On expiry, restore the default avatar border and the Free 1,000-word writing
+  limit. Do not truncate or delete existing longer posts/confessions.
+- Scope is **web only**, including desktop and mobile browsers, using the same
+  responsive Razorpay checkout. There is currently no mobile app. Native Android
+  and iOS apps and their store billing integrations are outside Stage 14 scope.
+
+#### Checkout and migration behavior
+
+- A user can only buy another plan when their current plan has expired.
+- Existing chats are grandfathered. Anyone who already has a private chat
+  has used their free credit. Closing, blocking, or deleting a chat does not
+  return a credit.
+- A captured payment for an old checkout that arrives while another membership
+  is active goes to admin review for reconciliation. It grants no extra
+  entitlement. Refunds are handled in Razorpay.
+- See [Stage 14 checkout setup and verification](DEPLOYMENT.md#razorpay-memberships)
+  for local testing and future release configuration.
 
 ### Delivery phases
 

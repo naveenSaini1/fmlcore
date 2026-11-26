@@ -237,6 +237,8 @@ def start_matching_attempt(
     # Lock the profile to serialize retries; the per-IP limit only throttles abuse.
     limit(request, "same-sky-attempt", max_hits=60, window_seconds=3600)
     profile = ensure_profile(db, user.id, lock=True)
+    if not db.scalar(select(User.chat_credits).where(User.id == user.id)):
+        raise HTTPException(409, "You have no new-chat credits left. View plans to add more chats.")
     _, _, _, _, _, enough = update_eligibility(db, profile)
     if not enough:
         raise HTTPException(status_code=409, detail="Finish the initial experience collection before matching.")
@@ -320,7 +322,7 @@ def respond_to_match(
     match = db.scalar(select(SameSkyMatch).where(
         SameSkyMatch.id == match_id,
         or_(SameSkyMatch.user_a_id == user.id, SameSkyMatch.user_b_id == user.id),
-    ).with_for_update())
+    ).with_for_update().execution_options(populate_existing=True))
     if match is None or match.status not in {"pending", "connected"}:
         raise HTTPException(status_code=404, detail="That match is no longer available.")
     blocked = db.scalar(select(UserBlock.id).where(
@@ -342,6 +344,9 @@ def respond_to_match(
         raise HTTPException(status_code=409, detail="One person has paused matching, so this suggestion is no longer active.")
     current_user_accepted = match.accepted_by_a if match.user_a_id == user.id else match.accepted_by_b
     other_user_accepted = match.accepted_by_b if match.user_a_id == user.id else match.accepted_by_a
+    if accept and match.status != "connected" and not current_user_accepted and not other_user_accepted:
+        if not db.scalar(select(User.chat_credits).where(User.id == user.id)):
+            raise HTTPException(409, "You have no new-chat credits left. View plans to add more chats.")
     if not accept:
         match.status = "declined"
         match.declined_by_id = user.id
@@ -415,7 +420,7 @@ def reopen_declined_match(
     match = db.scalar(select(SameSkyMatch).where(
         SameSkyMatch.id == match_id,
         or_(SameSkyMatch.user_a_id == user.id, SameSkyMatch.user_b_id == user.id),
-    ).with_for_update())
+    ).with_for_update().execution_options(populate_existing=True))
     if match is None or match.status != "declined":
         raise HTTPException(status_code=404, detail="That declined request is no longer available.")
 

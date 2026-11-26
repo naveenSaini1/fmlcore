@@ -7,12 +7,13 @@ import { createPost } from "../../lib/api";
 import { CATEGORIES, MOODS } from "../../lib/taxonomy";
 import PostCard from "./PostCard";
 
-const MAX_BODY = 1000;
+import StoryWordLimit from "./StoryWordLimit";
+import { currentPlan, limitStoryInput, wordCount, wordLimit } from "../../lib/membership";
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 2_000_000;
 
 export default function Composer({ user, onCreated, initialPrompt = "", focusOnOpen = false, onClose }) {
-  const [body, setBody] = useState(() => initialPrompt ? `${initialPrompt}\n\n`.slice(0, MAX_BODY) : "");
+  const [body, setBody] = useState(() => initialPrompt ? `${initialPrompt}\n\n` : "");
   const [category, setCategory] = useState("");
   const [mood, setMood] = useState("");
   const [anon, setAnon] = useState(false);
@@ -64,6 +65,7 @@ export default function Composer({ user, onCreated, initialPrompt = "", focusOnO
 
   async function onSubmit(event) {
     event.preventDefault();
+    if (wordCount(body) > wordLimit(user)) return;
     if (!body.trim()) return showErrorToast("Say something first.");
     if (!category) return showErrorToast("Pick a category.");
     if (!mood) return showErrorToast("Pick a mood.");
@@ -86,6 +88,7 @@ export default function Composer({ user, onCreated, initialPrompt = "", focusOnO
     mood: mood || "numb",
     image_urls: previewUrls,
     is_anonymous: anon,
+    membership_plan: currentPlan(user),
     author: anon ? null : { username: user.username, avatar_url: user.avatar_url },
     created_at: new Date().toISOString(),
   };
@@ -106,11 +109,11 @@ export default function Composer({ user, onCreated, initialPrompt = "", focusOnO
           aria-label="Post text"
           autoFocus={focusOnOpen}
           value={body}
-          onChange={(e) => setBody(e.target.value.slice(0, MAX_BODY))}
+          onChange={(e) => setBody(limitStoryInput(body, e.target.value, wordLimit(user)))}
           placeholder="waved back at someone who wasn't waving at me…"
           className="mt-4 min-h-32 w-full resize-y border-2 border-ink bg-white px-4 py-3 text-base leading-relaxed text-ink placeholder:text-ink/60"
         />
-        <div className={`mt-1 text-right font-note text-lg leading-none ${fullscreen ? "text-ink/70" : "text-on-brand/70"}`}>{body.length}/{MAX_BODY}</div>
+        <StoryWordLimit body={body} user={user} />
       </div>
 
       <div>
@@ -209,7 +212,7 @@ export default function Composer({ user, onCreated, initialPrompt = "", focusOnO
       <div className={fullscreen ? "flex shrink-0 gap-2 border-t border-ink/15 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3" : "mt-4 flex gap-2"}>
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || wordCount(body) > wordLimit(user)}
           className="min-h-11 flex-1 cursor-pointer border-4 border-ink bg-ink px-4 py-2 font-extrabold text-on-ink shadow-[4px_4px_0_var(--color-purple)] disabled:cursor-default disabled:opacity-60"
         >
           {pending ? "Posting…" : "Publish post"}

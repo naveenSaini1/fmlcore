@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarPlan } from "../../lib/membership";
 import Link from "next/link";
 import ChatIdentityControls from "../components/ChatIdentityControls";
 import { showErrorToast } from "../components/ErrorToast";
@@ -490,7 +491,7 @@ function ChatContent() {
                         }`}
                       >
                         {/* Avatar */}
-                        <div className="relative shrink-0">
+                        <div {...avatarPlan(person.membership_plan)} className="relative shrink-0 rounded-full">
                           {person.avatar_url ? (
                             <img
                               src={`/api${person.avatar_url}`}
@@ -560,7 +561,7 @@ function ChatContent() {
                   </button>
 
                   {/* Other user avatar */}
-                  <div className="relative">
+                  <div {...avatarPlan(otherUser.membership_plan)} className="relative rounded-full">
                     {otherUser.avatar_url ? (
                       <img
                         src={`/api${otherUser.avatar_url}`}

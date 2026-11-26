@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from app.config import settings
 from app.models import ChatParticipant
+from app.membership import active_plan
 
 
 def anonymous_id(scope_id, user_id):
@@ -46,6 +47,7 @@ def participant_identity(db, conversation_id, subject_id, viewer_id):
         avatar_url=f"/media/avatars/{user.avatar_file}" if revealed and user.avatar_file else None,
         profile_color=user.profile_color if revealed else "lime",
         profile_sticker=user.profile_sticker if revealed else "star",
+        membership_plan=active_plan(user),
         bio=(user.bio or "") if revealed else "",
         is_online=ws_manager.is_user_online(subject_id), last_read_at=subject.last_read_at,
     )

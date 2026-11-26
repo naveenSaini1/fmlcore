@@ -8,6 +8,7 @@ import { motion, useReducedMotion } from "motion/react";
 import Field, { inputClass } from "./Field";
 import ReportedPosts from "./ReportedPosts";
 import SkinStudio from "./SkinStudio";
+import { avatarPlan, currentPlan, planNames } from "../../lib/membership";
 import { logout, mediaUrl, updateProfile, uploadAvatar } from "../../lib/api";
 import { useSession } from "../../lib/session";
 import { PROFILE_COLORS, PROFILE_STICKERS, profileColor, profileSticker } from "../../lib/profile-style";
@@ -112,7 +113,7 @@ export default function ProfileSettings({ embedded = false, initialUser = null, 
           className="profile-identity h-fit border-4 border-ink p-4 text-on-brand shadow-[6px_6px_0_var(--color-shadow)]"
           style={{ backgroundColor: profileColor(color), "--profile-accent": profileColor(color) }}
         >
-          <div className="relative flex h-40 items-center justify-center border-4 border-ink bg-paper">
+          <div {...avatarPlan(currentPlan(user))} className="relative flex h-40 items-center justify-center border-4 border-ink bg-paper">
             {avatar ? (
               <img src={avatar} alt="" className="h-full w-full object-cover" />
             ) : (
@@ -138,6 +139,12 @@ export default function ProfileSettings({ embedded = false, initialUser = null, 
         <form onSubmit={onSave} className="space-y-4 border-4 border-ink bg-white p-5 shadow-[8px_8px_0_var(--color-shadow)]">
           {embedded ? <h3 className="font-display text-2xl font-extrabold">The details that make you.</h3> : <h1 className="font-display text-4xl font-extrabold leading-none">This is you.</h1>}
           <p className="font-semibold text-ink/80">{user.email}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold">{planNames[currentPlan(user)]} plan</span>
+            <a href="/plans" className="inline-flex min-h-11 items-center border-2 border-ink bg-lime px-4 font-extrabold">
+              {currentPlan(user) === "free" ? "Upgrade" : "View membership"}
+            </a>
+          </div>
           {embedded && <label className="home-photo-upload">Change photo<input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={pending} onChange={onAvatar} /></label>}
           <p className="text-xs text-ink/70">Profile photos can be JPG, PNG or WebP, up to 8 MB.</p>
           <Field label="Username">

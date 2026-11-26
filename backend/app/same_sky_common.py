@@ -108,6 +108,7 @@ def update_eligibility(
 
 def _match_out(match: SameSkyMatch, user: User, other_user: User, conversation_id: uuid.UUID | None = None, db: Session | None = None) -> SameSkyMatchOut:
     from app.chat.identity import anonymous_id, anonymous_name
+    from app.membership import active_plan
     is_a = match.user_a_id == user.id
     identity = None
     if conversation_id and db is not None:
@@ -123,6 +124,7 @@ def _match_out(match: SameSkyMatch, user: User, other_user: User, conversation_i
             profile_color=identity.profile_color if identity else "lime",
             profile_sticker=identity.profile_sticker if identity else "star",
             avatar_url=identity.avatar_url if identity else None,
+            membership_plan=active_plan(other_user),
         ),
         shared_themes=match.shared_themes or [],
         safe_explanation=match.safe_explanation,
@@ -209,6 +211,8 @@ def profile_response(db: Session, user: User) -> SameSkyProfileOut:
     latest_match = db.get(SameSkyMatch, attempt.match_id) if attempt and attempt.match_id else None
     db.flush()
     return SameSkyProfileOut(
+        chat_credits=user.chat_credits,
+        chat_grants_total=user.chat_grants_total,
         analyses=[
             SameSkyAnalysisOut(
                 post_id=analysis.post_id,

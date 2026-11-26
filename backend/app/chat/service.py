@@ -22,6 +22,7 @@ from app.chat.schemas import (
     ChatMessageOut,
     ChatParticipantOut,
 )
+from app.membership import consume_chat_grants
 from app.models import SameSkyMatch, User, UserBlock
 from app.safety import relationship_blocked
 from app.websocket.manager import ws_manager
@@ -77,6 +78,7 @@ def get_or_create_same_sky_conversation(
     if relationship_blocked(db, user_a_id, user_b_id):
         raise HTTPException(status_code=403, detail="Cannot create conversation with a blocked user.")
 
+    consume_chat_grants(db, [user_a_id, user_b_id])
     now = datetime.now(timezone.utc)
     conv = ChatConversation(
         id=uuid.uuid4(),

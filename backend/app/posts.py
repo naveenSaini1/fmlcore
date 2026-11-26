@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.membership import active_plan
 from app.models import Comment, Post, Reaction, User
 from app.schemas import AuthorOut, CommentOut, PostOut
 
@@ -44,6 +45,7 @@ def post_to_public(
         share_count=post.share_count,
         view_count=post.view_count,
         author=author,
+        membership_plan=active_plan(post.author),
         reactions=reactions,
         reaction_count=sum(reactions.values()),
         my_reaction=my_reaction,
@@ -83,6 +85,7 @@ def comment_to_public(
         is_mine=not deleted and comment.author_id == viewer_id,
         is_op=not deleted and comment.author_id == post.author_id,
         author=None if deleted or anonymous else _author_out(comment.author),
+        membership_plan=active_plan(comment.author) if not deleted else "free",
         anonymous_number=aliases.get(comment.author_id) if anonymous and not deleted else None,
         reply_to=comment_display_name(parent, aliases, post) if parent else None,
         is_deleted=deleted,

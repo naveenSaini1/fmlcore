@@ -107,6 +107,17 @@ export async function api(path, options = {}) {
   return reads.read(key, () => fetchApi(path, fetchOptions), { tags, fresh });
 }
 
+export function refreshSession() {
+  const generation = sessionStore.getGeneration();
+  return fetchApi("/auth/me", { cache: "no-store" }).then(user => {
+    const previous = sessionStore.getSnapshot().user;
+    const changed = previous?.id !== user?.id || previous?.membership_plan !== user?.membership_plan
+      || previous?.membership_expires_at !== user?.membership_expires_at;
+    if (changed && generation === sessionStore.getGeneration()) publishSession(user);
+    return user;
+  });
+}
+
 export function getMe() {
   // Server requests must never share session data between visitors.
   if (typeof window === "undefined") return api("/auth/me", { cache: "no-store" });

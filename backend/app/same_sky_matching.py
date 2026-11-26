@@ -22,6 +22,7 @@ from app.models import (
     SameSkyMatch,
     SameSkyProfile,
     UserBlock,
+    User,
 )
 from app.same_sky_ai import ProviderRequestError, analyze_story, compare_for_copying, embed_text, safe_themes
 from app.same_sky_common import ELIGIBLE_ENTRY_STATUSES, invalidate_matches, update_eligibility
@@ -242,6 +243,7 @@ def _find_match(attempt_id: uuid.UUID) -> None:
                     SameSkyAnalysis.user_id.not_in(excluded),
                     SameSkyAnalysis.processing_status == "ready",
                     SameSkyAnalysis.duplicate_status.in_(ELIGIBLE_ENTRY_STATUSES),
+                    SameSkyProfile.user_id.in_(select(User.id).where(User.chat_credits > 0)),
                     SameSkyProfile.matching_enabled.is_(True),
                     SameSkyProfile.eligibility_status == "eligible",
                     SameSkyEmbedding.embedding_model == settings.gemini_embedding_model,
@@ -314,6 +316,11 @@ def _find_match(attempt_id: uuid.UUID) -> None:
                 not item.matching_enabled or item.eligibility_status != "eligible"
                 for item in refreshed
             ):
+                continue
+            available = db.scalars(select(User.id).where(
+                User.id.in_([user_id, candidate_id]), User.chat_credits > 0,
+            )).all()
+            if len(available) != 2:
                 continue
             a_id, b_id = sorted((user_id, candidate_id), key=lambda item: item.int)
             match = SameSkyMatch(

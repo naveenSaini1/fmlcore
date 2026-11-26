@@ -129,12 +129,19 @@ Do one stage at a time. Wait for an explicit yes and a stage number before writi
 Classic, After Hours, Frappe, and Common Ground—built on one shared application,
 data model, and feature set. Presentation may change; product behavior and
 permissions may not. See `SKIN_STUDIO.md`.
-14. Monthly subscriptions (planned, deferred): Classic at ₹100/month with 3
-private chats and 1,500 words; Medium at ₹150/month with 5 private chats and
-2,000 words; High at ₹200/month with 10 private chats and 300 words (confirm
-this word limit before implementation). Word allowances cover posts and
-confessions; allowance scope and chat counting remain to be defined. See
-Stage 14 in `PROGRESS.md`. Documentation only for now; build later.
+14. Membership plans and upgrades (implemented locally; first monetization goal): profile
+Upgrade button, responsive composer prompts above the free 1,000-word limit,
+plans and payment screens, and Classic/Medium/High avatar borders in black,
+yellow, and green. Initial prices are ₹100/₹150/₹200 for one month, with
+additive chat grants per purchase (Classic: three extra; Medium: two extra; High: four extra).
+Admins configure price/duration and see purchases. Start Magic uses remaining
+grants; all unlocked chats stay writable after expiry, and repeat purchases add
+new grants. Unused grants carry forward. Use Razorpay web payments with manual
+repurchase on desktop and mobile browsers; native apps are out of scope.
+Expiry restores the free border and 1,000-word limit. High allows
+3,000 words per post/confession. Borders also appear on
+anonymous avatars without exposing identity. See Stage 14 of `PROGRESS.md`
+for payment and entitlement rules. Production release is pending.
 
 Later: milestones and richer customization.
 

@@ -238,7 +238,7 @@ export default function AdminPage() {
     <main className="shell">
       <header className="topbar">
         <div className="brand"><span className="brand-mark">FC</span><span>FMLCORE<small>ADMIN CONSOLE</small></span></div>
-        <nav className="admin-tabs" aria-label="Admin pages"><Link className="admin-tab active" href="/">Overview</Link><Link className="admin-tab" href="/match-explorer">Match Explorer</Link></nav>
+        <nav className="admin-tabs" aria-label="Admin pages"><Link className="admin-tab active" href="/">Overview</Link><Link className="admin-tab" href="/match-explorer">Match Explorer</Link><Link className="admin-tab" href="/memberships">Memberships</Link></nav>
         <div className="head-actions"><span className="pill">{admin.username}</span><button className="btn btn-quiet" onClick={() => loadDashboard(page, query)}>Refresh data</button><button className="btn btn-coral" onClick={signOut}>Log out</button></div>
       </header>
 

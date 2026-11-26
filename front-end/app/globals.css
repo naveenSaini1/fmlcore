@@ -470,3 +470,31 @@ html[data-skin="frappe"] .site-navigation img.bg-lime { background-color: var(--
 .app-content :is(article, section, aside, form) :is(div, section, form, fieldset, label).border-ink.border-4 {
   border-width: 2px;
 }
+
+[data-membership-avatar] {
+  outline: 3px solid var(--membership-border);
+  outline-offset: 1px;
+}
+[data-membership-avatar="classic"] { --membership-border: #151515; }
+[data-membership-avatar="medium"] { --membership-border: #e9b400; }
+[data-membership-avatar="high"] { --membership-border: #16804a; }
+
+/* An owned membership stays prominent without hover or keyboard focus. */
+html .app-content .membership-plan-card[data-current-plan="true"] {
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--color-paper) 91%, #e7bd62), var(--color-paper)) padding-box,
+    linear-gradient(135deg, #8d6420, #f8df95 30%, #c18c30 55%, #ffebaf 78%, #a67320) border-box;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-paper) 70%, #e7bd62),
+    0 0 0 5px rgb(193 140 48 / .28), 0 12px 32px rgb(146 99 25 / .22);
+}
+
+html .app-content .membership-current-badge {
+  border: 1px solid #d8b364;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #f9e7b1, #e9bf65);
+  color: #382607;
+  box-shadow: 0 2px 8px rgb(146 99 25 / .15);
+  letter-spacing: .02em;
+}

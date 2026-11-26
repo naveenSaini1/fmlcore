@@ -1,5 +1,7 @@
 "use client";
 
+import { avatarPlan } from "../../lib/membership";
+
 import { showErrorToast } from "./ErrorToast";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,11 +18,11 @@ function Identity({ comment }) {
   return (
     <IdentityTag {...(IdentityTag === Link ? { href: `/users/${encodeURIComponent(comment.author.username)}` } : {})} className="flex items-center gap-2">
       {comment.is_anonymous ? (
-        <span className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-ink text-xs text-on-ink">?</span>
+        <span {...avatarPlan(comment.membership_plan)} className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-ink text-xs text-on-ink">?</span>
       ) : avatar ? (
-        <img src={avatar} alt="" className="h-6 w-6 border-2 border-ink object-cover" />
+        <img {...avatarPlan(comment.membership_plan)} src={avatar} alt="" className="h-6 w-6 border-2 border-ink object-cover" />
       ) : (
-        <span className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-paper">
+        <span {...avatarPlan(comment.membership_plan)} className="flex h-6 w-6 items-center justify-center border-2 border-ink bg-paper">
           <img src="/image/user.png" alt="" className="h-3.5 w-3.5 object-contain" />
         </span>
       )}

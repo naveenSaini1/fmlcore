@@ -1,5 +1,6 @@
 "use client";
 
+import { avatarPlan, currentPlan } from "../../lib/membership";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
@@ -97,9 +98,13 @@ function ActiveIndicator({ reduce }) {
   return <motion.span aria-hidden="true" layoutId="active-nav-indicator" className="pointer-events-none absolute inset-x-1 top-full mt-2 h-[3px] bg-coral" transition={reduce ? { duration: 0 } : { type: "tween", duration: 0.55, ease: [0.22, 1, 0.36, 1] }} />;
 }
 
-function ProfileNavIcon({ avatar, className, circular = false }) {
+function ProfileNavIcon({ avatar, plan, className, circular = false }) {
   return avatar ? (
-    <img src={avatar} alt="" className={circular ? "h-10 w-10 rounded-full object-cover" : "absolute inset-0 h-full w-full rounded-[inherit] object-cover"} />
+    <img {...avatarPlan(plan)} src={avatar} alt="" className={circular ? "h-10 w-10 rounded-full object-cover" : "absolute inset-0 h-full w-full rounded-[inherit] object-cover"} />
+  ) : plan !== "free" ? (
+    <span {...avatarPlan(plan)} className={circular ? "grid h-10 w-10 place-items-center rounded-full" : "grid h-full w-full place-items-center rounded-[inherit]"}>
+      <MobileIcon name="profile" className={className} />
+    </span>
   ) : <MobileIcon name="profile" className={className} />;
 }
 
@@ -180,7 +185,7 @@ export default function SiteHeader({ user }) {
           )}
           {user && (
             <Link href="/your-space" aria-label="Your Space" title="Your Space" aria-current={isActive("/your-space") ? "page" : undefined} className={`flex h-10 w-10 shrink-0 items-center justify-center ${navClass(isActive("/your-space"))}`}>
-              <ProfileNavIcon avatar={avatar} className="h-5 w-5 shrink-0" />
+              <ProfileNavIcon avatar={avatar} plan={currentPlan(user)} className="h-5 w-5 shrink-0" />
               {isActive("/your-space") ? <ActiveIndicator reduce={reduce} /> : null}
             </Link>
           )}
@@ -197,7 +202,7 @@ export default function SiteHeader({ user }) {
     <nav className={`mobile-bottom-nav${user ? " mobile-bottom-nav--signed-in" : ""}`} aria-label="Mobile navigation">
       {mobileItems.map((item) => <Link key={item.href} href={item.href} aria-label={item.label} title={item.label} aria-current={isActive(item.href) ? "page" : undefined}>
         <span className="mobile-nav-symbol">
-          {item.icon === "profile" ? <ProfileNavIcon avatar={avatar} className="mobile-nav-icon" circular /> : <MobileIcon name={item.icon} />}
+          {item.icon === "profile" ? <ProfileNavIcon avatar={avatar} plan={currentPlan(user)} className="mobile-nav-icon" circular /> : <MobileIcon name={item.icon} />}
           {item.icon === "chat" && <UnreadBadge count={chatCount} />}
         </span>
         <span className="sr-only">{item.label}</span>

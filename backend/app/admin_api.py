@@ -17,7 +17,10 @@ from app.db import get_db
 from app.limiter import limit
 from app.models import (
     Comment,
+    CommentHistory,
     Post,
+    PostHistory,
+    Reaction,
     SameSkyAnalysis,
     SameSkyEmbedding,
     SameSkyJob,
@@ -237,7 +240,7 @@ def admin_user_detail(
     return admin_users_for_one(db, user)
 
 
-def before_cursor(statement, model, cursor):
+def before_cursor(statement, model, cursor, timestamp="created_at"):
     if not cursor:
         return statement
     try:
@@ -248,9 +251,68 @@ def before_cursor(statement, model, cursor):
             raise ValueError()
     except ValueError:
         raise HTTPException(400, "Bad cursor.") from None
-    return statement.where(
-        (model.created_at < before) | ((model.created_at == before) & (model.id < before_id))
-    )
+    column = getattr(model, timestamp)
+    return statement.where((column < before) | ((column == before) & (model.id < before_id)))
+
+
+@router.get("/users/{user_id}/deleted")
+def admin_user_deleted(
+    user_id: uuid.UUID,
+    response: Response,
+    kind: Literal["posts", "comments"] = "posts",
+    cursor: str | None = None,
+    limit: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(admin_user),
+) -> dict:
+    response.headers["Cache-Control"] = "private, no-store"
+    if db.get(User, user_id) is None:
+        raise HTTPException(404, "User not found.")
+    model = PostHistory if kind == "posts" else CommentHistory
+    statement = select(model).where(model.snapshot["author_id"].as_string() == str(user_id))
+    statement = before_cursor(statement, model, cursor, "deleted_at")
+    rows = db.scalars(statement.order_by(model.deleted_at.desc(), model.id.desc()).limit(limit + 1)).all()
+    page = rows[:limit]
+    return {
+        "items": [{
+            "id": row.id, "original_id": row.original_id,
+            "body": row.snapshot.get("body", ""),
+            "created_at": row.snapshot.get("created_at"), "deleted_at": row.deleted_at,
+            "deleted_by": row.deleted_by,
+            "surface": row.snapshot.get("surface"),
+            "post_id": row.snapshot.get("post_id"),
+            "is_anonymous": row.snapshot.get("is_anonymous", False),
+            "visibility": row.snapshot.get("visibility"),
+        } for row in page],
+        "next_cursor": f"{page[-1].deleted_at.isoformat()}|{page[-1].id}" if len(rows) > limit else None,
+    }
+
+
+@router.get("/users/{user_id}/votes")
+def admin_user_votes(
+    user_id: uuid.UUID,
+    response: Response,
+    cursor: str | None = None,
+    limit: int = Query(10, ge=1, le=50),
+    db: Session = Depends(get_db),
+    _admin: User = Depends(admin_user),
+) -> dict:
+    response.headers["Cache-Control"] = "private, no-store"
+    if db.get(User, user_id) is None:
+        raise HTTPException(404, "User not found.")
+    statement = select(Reaction, Post).join(Post, Reaction.post_id == Post.id).where(Reaction.user_id == user_id)
+    statement = before_cursor(statement, Reaction, cursor)
+    rows = db.execute(statement.order_by(Reaction.created_at.desc(), Reaction.id.desc()).limit(limit + 1)).all()
+    page = rows[:limit]
+    last = page[-1][0] if page else None
+    return {
+        "items": [{
+            "id": reaction.id, "created_at": reaction.created_at, "reaction": reaction.type,
+            "post_id": post.id, "body": post.body, "surface": post.surface,
+            "visibility": post.visibility, "is_anonymous": post.is_anonymous,
+        } for reaction, post in page],
+        "next_cursor": f"{last.created_at.isoformat()}|{last.id}" if len(rows) > limit else None,
+    }
 
 
 @router.get("/users/{user_id}/stories")
